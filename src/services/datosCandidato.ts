@@ -5,7 +5,9 @@ export const getDatos = async (email:string) =>{
    const response = await axiosApi.get("/api/candidate/get-by-email",{
     params:{email}
    })
+   console.log(response.data)
    return response.data;
+
  }catch(error){
  console.log("Error al obtener datos:", error)
  throw error;
@@ -25,6 +27,6 @@ export const applyToJob = async (body: ApplyBody) => {
     "/api/candidate/apply-to-job",
     body
   );
-
+  console.log(response.data)
   return response.data;
 };

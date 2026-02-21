@@ -2,7 +2,7 @@ import { useState } from "react";
 import { applyToJob } from "../services/datosCandidato";
 
 interface Position {
-  id: number;
+  id: string;
   title: string;
 }
 
@@ -12,39 +12,44 @@ interface Props {
   candidateId: string;
 }
 
-export const PositionsList = ({ positions, uuid, candidateId }: Props) => {
-  const [githubUrls, setGithubUrls] = useState<Record<number, string>>({});
-  const [loadingId, setLoadingId] = useState<number | null>(null);
+export const PositionsList = ({
+  positions,
+  uuid,
+  candidateId,
+}: Props) => {
+  const [githubUrls, setGithubUrls] = useState<Record<string, string>>({});
+  const [loadingId, setLoadingId] = useState<string | null>(null);
 
-  const handleChange = (positionId: number, value: string) => {
+  const handleChange = (jobId: string, value: string) => {
     setGithubUrls((prev) => ({
       ...prev,
-      [positionId]: value,
+      [jobId]: value,
     }));
   };
 
-const handleSubmit = async (positionId: number) => {
-  const repoUrl = githubUrls[positionId];
+  const handleSubmit = async (jobId: string) => {
+    const repoUrl = githubUrls[jobId];
 
-  if (!repoUrl) return;
+    if (!repoUrl) return;
 
-  try {
-   
-    setLoadingId(positionId);
+    try {
+      setLoadingId(jobId);
 
-    await applyToJob({
-  uuid,
-  jobId: String(positionId),
-  candidateId,
-  repoUrl,
-});
+      await applyToJob({
+        uuid,
+        jobId, 
+        candidateId,
+        repoUrl,
+      });
 
-    alert("postulacion enviada correctamente");
-  } catch (error) {
-    console.error(error);
-    alert("Error al enviar la postulación");
-  }
-};
+      alert("Postulación enviada correctamente");
+    } catch (error) {
+      console.error(error);
+      alert("Error al enviar la postulación");
+    } finally {
+      setLoadingId(null);
+    }
+  };
 
   return (
     <div style={containerStyle}>
@@ -62,16 +67,25 @@ const handleSubmit = async (positionId: number) => {
             style={inputStyle}
           />
 
-           <button
+          <button
             onClick={() => handleSubmit(position.id)}
-            disabled={!githubUrls[position.id] || loadingId === position.id}
+            disabled={
+              !githubUrls[position.id] ||
+              loadingId === position.id
+            }
             style={{
               padding: "8px 12px",
               cursor: "pointer",
-              opacity: !githubUrls[position.id] || loadingId === position.id ? 0.6 : 1,
+              opacity:
+                !githubUrls[position.id] ||
+                loadingId === position.id
+                  ? 0.6
+                  : 1,
             }}
           >
-            {loadingId === position.id ? "Enviando..." : "Submit"}
+            {loadingId === position.id
+              ? "Enviando..."
+              : "Submit"}
           </button>
         </div>
       ))}
@@ -97,4 +111,3 @@ const inputStyle: React.CSSProperties = {
   padding: "8px",
   marginBottom: "10px",
 };
-

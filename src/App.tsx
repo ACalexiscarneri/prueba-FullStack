@@ -4,7 +4,7 @@ import { getDatos } from "../src/services/datosCandidato";
 import { PositionsList } from "../src/components/listPosiciones";
 
 interface Position {
-  id: number;
+  id: string;
   title: string;
 }
 
