@@ -1,35 +1,64 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useEffect, useState } from "react";
+import { getPosiciones } from "../src/services/getListaPosicines";
+import { getDatos } from "../src/services/datosCandidato";
+import { PositionsList } from "../src/components/listPosiciones";
 
-function App() {
-  const [count, setCount] = useState(0)
-
-  return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+interface Position {
+  id: number;
+  title: string;
 }
 
-export default App
+interface Candidate {
+  uuid: string;
+  candidateId: string;
+}
+
+const email = "acarneri20@gmail.com";
+
+function App() {
+  const [positions, setPositions] = useState<Position[]>([]);
+  const [candidate, setCandidate] = useState<Candidate | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchAllData = async () => {
+      try {
+        const [positionsData, candidateData] = await Promise.all([
+          getPosiciones(),
+          getDatos(email),
+        ]);
+
+        setPositions(positionsData);
+        setCandidate({
+          uuid:candidateData.uuid,
+          candidateId: candidateData.candidateId
+        });
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchAllData();
+  }, []);
+
+  if (loading) return <p>Cargando posiciones...</p>;
+
+  if (!candidate) return <p>Error cargando candidato</p>;
+
+  return (
+    <div>
+      <h1>Posiciones disponibles</h1>
+      <PositionsList
+        positions={positions}
+        uuid={candidate.uuid}
+        candidateId={candidate.candidateId}
+      />
+    </div>
+  );
+}
+
+export default App;
+
+
