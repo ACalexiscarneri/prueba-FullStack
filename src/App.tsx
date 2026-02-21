@@ -10,7 +10,8 @@ interface Position {
 
 interface Candidate {
   uuid: string;
-  candidateId: string;
+  candidateId:string;
+  applicationId: number
 }
 
 const email = "acarneri20@gmail.com";
@@ -31,7 +32,8 @@ function App() {
         setPositions(positionsData);
         setCandidate({
           uuid:candidateData.uuid,
-          candidateId: candidateData.candidateId
+          candidateId: candidateData.candidateId,
+          applicationId: candidateData.applicationId,
         });
       } catch (error) {
         console.error(error);
@@ -54,6 +56,7 @@ function App() {
         positions={positions}
         uuid={candidate.uuid}
         candidateId={candidate.candidateId}
+        applicationId={candidate.applicationId}
       />
     </div>
   );

@@ -10,17 +10,24 @@ interface Props {
   positions: Position[];
   uuid: string;
   candidateId: string;
+  applicationId: number;
 }
 
 export const PositionsList = ({
   positions,
   uuid,
   candidateId,
+  applicationId
 }: Props) => {
-  const [githubUrls, setGithubUrls] = useState<Record<string, string>>({});
-  const [loadingId, setLoadingId] = useState<string | null>(null);
+  const [githubUrls, setGithubUrls] =
+    useState<Record<string, string>>({});
+  const [loadingId, setLoadingId] =
+    useState<string | null>(null);
 
-  const handleChange = (jobId: string, value: string) => {
+  const handleChange = (
+    jobId: string,
+    value: string
+  ) => {
     setGithubUrls((prev) => ({
       ...prev,
       [jobId]: value,
@@ -29,7 +36,6 @@ export const PositionsList = ({
 
   const handleSubmit = async (jobId: string) => {
     const repoUrl = githubUrls[jobId];
-
     if (!repoUrl) return;
 
     try {
@@ -37,15 +43,15 @@ export const PositionsList = ({
 
       await applyToJob({
         uuid,
-        jobId, 
-        candidateId,
+        jobId,
+        candidateId: candidateId,
+        applicationId,
         repoUrl,
       });
 
       alert("Postulación enviada correctamente");
-    } catch (error) {
-      console.error(error);
-      alert("Error al enviar la postulación");
+    } catch (error: any) {
+      alert("Error al enviar");
     } finally {
       setLoadingId(null);
     }
@@ -60,15 +66,22 @@ export const PositionsList = ({
           <input
             type="url"
             placeholder="https://github.com/tu-usuario/mi-repo"
-            value={githubUrls[position.id] || ""}
+            value={
+              githubUrls[position.id] || ""
+            }
             onChange={(e) =>
-              handleChange(position.id, e.target.value)
+              handleChange(
+                position.id,
+                e.target.value
+              )
             }
             style={inputStyle}
           />
 
           <button
-            onClick={() => handleSubmit(position.id)}
+            onClick={() =>
+              handleSubmit(position.id)
+            }
             disabled={
               !githubUrls[position.id] ||
               loadingId === position.id

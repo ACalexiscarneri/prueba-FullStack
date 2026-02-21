@@ -19,6 +19,7 @@ interface ApplyBody {
   uuid: string;
   jobId: string;
   candidateId: string;
+  applicationId: number;
   repoUrl: string;
 }
 
@@ -27,6 +28,6 @@ export const applyToJob = async (body: ApplyBody) => {
     "/api/candidate/apply-to-job",
     body
   );
-  console.log(response.data)
+  
   return response.data;
 };
